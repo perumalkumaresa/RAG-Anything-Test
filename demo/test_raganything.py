@@ -8,9 +8,15 @@ import asyncio
 import os
 from pathlib import Path
 from functools import partial
-from raganything import RAGAnything, RAGAnythingConfig
-from lightrag.llm.ollama import ollama_model_complete, ollama_embedding
-from lightrag.utils import EmbeddingFunc
+
+# Check if packages are available
+try:
+    from raganything import RAGAnything, RAGAnythingConfig
+    from lightrag.llm.ollama import ollama_model_complete, ollama_embedding
+    from lightrag.utils import EmbeddingFunc
+    HAS_RAGANYTHING = True
+except ImportError as e:\n    print(f"Import error: {e}")
+    HAS_RAGANYTHING = False
 
 async def test_basic_functionality():
     """Test basic RAG-Anything setup and functionality"""
@@ -29,7 +35,7 @@ async def test_basic_functionality():
         print(f"✓ Directory created/verified: {directory}")
     
     # Check if parser is installed
-    print("\nChecking MinerU installation...")
+    print("\\nChecking MinerU installation...")
     try:
         import mineru
         print(f"✓ MinerU version: {mineru.__version__}")
@@ -37,7 +43,7 @@ async def test_basic_functionality():
         print("✗ MinerU not found - parser features may be limited")
     
     # Create RAGAnything configuration
-    print("\nInitializing RAG-Anything configuration...")
+    print("\\nInitializing RAG-Anything configuration...")
     config = RAGAnythingConfig(
         working_dir=str(working_dir),
         parser="mineru",
@@ -82,7 +88,7 @@ async def test_basic_functionality():
     print(f"  Equation processing: {config.enable_equation_processing}")
     
     # Create a simple test document
-    print("\nCreating test document...")
+    print("\\nCreating test document...")
     test_doc_path = input_dir / "test_document.txt"
     test_content = """
 # RAG-Anything Test Document
@@ -114,7 +120,7 @@ The system supports multiple file formats including PDF, Office documents, and i
     with open(test_doc_path, 'w') as f:\n        f.write(test_content)\n    \n    print(f"✓ Test document created: {test_doc_path}")
     
     # Test document insertion
-    print("\nTesting document insertion...")
+    print("\\nTesting document insertion...")
     try:
         # Insert the test document
         await rag.ainsert(str(test_doc_path))
@@ -123,21 +129,21 @@ The system supports multiple file formats including PDF, Office documents, and i
         print("Note: This might fail if Ollama models are not available")
     
     # Test query functionality
-    print("\nTesting query functionality...")
+    print("\\nTesting query functionality...")
     test_queries = [
         "What are the key features of RAG-Anything?",
         "What file formats does the system support?",
     ]
     
     for query in test_queries:
-        print(f"\nQuery: {query}")
+        print(f"\\nQuery: {query}")
         try:
             result = await rag.aquery(query, param={"mode": "hybrid"})
             print(f"Answer: {result}")
         except Exception as e:\n            print(f"✗ Error querying: {e}")
             print("Note: This requires Ollama to be running with the specified models")
     
-    print("\n" + "=" * 60)
+    print("\\n" + "=" * 60)
     print("Test completed!")
     print("=" * 60)
     
@@ -147,9 +153,9 @@ def check_ollama_availability():
     """Check if Ollama is running and has required models"""
     import requests
     
-    print("\nChecking Ollama availability...")
+    print("\\nChecking Ollama availability...")
     try:
-        response = requests.get("http://localhost:11434/api/tags")
+        response = requests.get("http://localhost:11434/api/tags", timeout=5)
         if response.status_code == 200:
             models = response.json().get("models", [])
             model_names = [m["name"] for m in models]
@@ -160,7 +166,7 @@ def check_ollama_availability():
             missing_models = [m for m in required_models if m not in model_names]
             
             if missing_models:
-                print(f"\n⚠ Missing required models: {', '.join(missing_models)}")
+                print(f"\\n⚠ Missing required models: {', '.join(missing_models)}")
                 print("  Install with: ollama pull <model-name>")
                 return False
             else:
@@ -174,6 +180,11 @@ def check_ollama_availability():
         return False
 
 if __name__ == "__main__":
+    if not HAS_RAGANYTHING:
+        print("\\nERROR: RAG-Anything not properly installed")
+        print("Install with: pip install -e \".[all]\"")
+        exit(1)
+    
     print("RAG-Anything Test Script")
     print("=" * 60)
     
@@ -181,9 +192,9 @@ if __name__ == "__main__":
     ollama_available = check_ollama_availability()
     
     if not ollama_available:
-        print("\n⚠ Ollama is not available. The test will demonstrate initialization")
+        print("\\n⚠ Ollama is not available. The test will demonstrate initialization")
         print("  but may fail during actual document processing and querying.")
-        response = input("\nContinue anyway? (y/n): ")
+        response = input("\\nContinue anyway? (y/n): ")
         if response.lower() != 'y':
             print("Test cancelled.")
             exit(0)
