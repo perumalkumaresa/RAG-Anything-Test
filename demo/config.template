@@ -1,0 +1,53 @@
+# RAG-Anything Configuration Template
+# Copy this to .env and fill in your values
+
+# Server Configuration
+HOST=0.0.0.0
+PORT=9621
+
+# Working Directories
+INPUT_DIR=./inputs
+OUTPUT_DIR=./output
+WORKING_DIR=./rag_storage
+
+# Parser Configuration
+PARSER=mineru
+PARSE_METHOD=auto
+ENABLE_IMAGE_PROCESSING=true
+ENABLE_TABLE_PROCESSING=true
+ENABLE_EQUATION_PROCESSING=true
+
+# Batch Processing
+MAX_CONCURRENT_FILES=1
+TIMEOUT=240
+
+# LLM Configuration - Choose your provider
+# Option 1: Ollama (local, free)
+LLM_BINDING=ollama
+LLM_MODEL=llama3.2:latest
+VISION_MODEL=llama3.2-vision:latest
+LLM_BINDING_HOST=http://localhost:11434
+LLM_BINDING_API_KEY=ollama
+
+# Option 2: OpenAI
+# LLM_BINDING=openai
+# LLM_MODEL=gpt-4o
+# VISION_MODEL=gpt-4o
+# LLM_BINDING_HOST=https://api.openai.com/v1
+# LLM_BINDING_API_KEY=your-api-key-here
+
+# Option 3: AWS Bedrock (for Claude)
+# Use custom implementation with boto3
+
+# Embedding Configuration
+EMBEDDING_BINDING=ollama
+EMBEDDING_MODEL=bge-m3:latest
+EMBEDDING_DIM=1024
+EMBEDDING_BINDING_HOST=http://localhost:11434
+
+# Temperature and Token Settings
+TEMPERATURE=0
+MAX_TOKENS=32768
+MAX_ASYNC=4
+EMBEDDING_BATCH_NUM=32
+EMBEDDING_FUNC_MAX_ASYNC=16
